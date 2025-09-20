@@ -1,0 +1,93 @@
+<html>
+  <head>
+    <title>new to do list</title>
+    <style></style>
+  </head>
+  <body>
+    <input class="writeTask" placeholder=" write your task " />
+    <button class="addBtn">add</button>
+    <ul class="taskList"></ul>
+    <script>
+      var tasks = [];
+      var nextId = 0;
+
+      // {title : "" , isDone : false }
+      var addBtn = document.querySelector(".addBtn");
+      var input = document.querySelector(".writeTask");
+      var taskList = document.querySelector(".taskList");
+      function addTask() {
+        tasks.push({
+          title: input.value,
+          isDone: false,
+          id: nextId,
+        });
+        nextId++;
+        render();
+        save(tasks);
+      }
+      function render() {
+        taskList.innerHTML = "";
+        for (var i = 0; i < tasks.length; i++) {
+          var item = document.createElement("LI");
+          var titleElement = document.createElement("SPAN");
+          titleElement.textContent = tasks[i].title;
+          item.appendChild(titleElement);
+          var btnToggler = document.createElement("BUTTON");
+          btnToggler.setAttribute("title", tasks[i].id);
+          btnToggler.onclick = function () {
+            taskToggler(parseInt(this.getAttribute("title")));
+          };
+          btnToggler.textContent = tasks[i].isDone ? "unDone" : "Done";
+          item.appendChild(btnToggler);
+          var removeBtn = document.createElement("BUTTON");
+          removeBtn.textContent = "remove";
+          removeBtn.setAttribute("title", tasks[i].id);
+          removeBtn.onclick = function () {
+            removeTask(parseInt(this.getAttribute("title")));
+          };
+          item.appendChild(removeBtn);
+          taskList.appendChild(item);
+        }
+      }
+      function taskToggler(item) {
+        for (var i = 0; i < tasks.length; i++) {
+          console.log(tasks[i]);
+          console.log(item);
+          if (tasks[i].id === item) {
+            tasks[i].isDone = !tasks[i].isDone;
+          }
+        }
+        render();
+        save(tasks);
+      }
+      function removeTask(item) {
+        for (var i = 0; i < tasks.length; i++) {
+          console.log(tasks[i]);
+          console.log(item);
+          if (tasks[i].id === item) {
+            tasks.splice(i, 1);
+          }
+        }
+        render();
+        save(tasks);
+      }
+      function save(tasks) {
+        localStorage.setItem("tasksData", JSON.stringify(tasks));
+        localStorage.setItem("nextID", nextId);
+      }
+      function load() {
+        var saveData = localStorage.getItem("tasksData");
+        var saveNextId = localStorage.getItem("nextID");
+        if (saveData != null && saveData != undefined) {
+          tasks = JSON.parse(saveData);
+        }
+        if (saveNextId != null && saveNextId != undefined) {
+          nextId = JSON.parse(saveNextId);
+        }
+      }
+      load();
+      render();
+      addBtn.addEventListener("click", addTask);
+    </script>
+  </body>
+</html>
